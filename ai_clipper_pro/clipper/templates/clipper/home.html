@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Clipper Pro | Premium Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00f2fe;
+            --secondary: #4facfe;
+            --accent: #2ecc71;
+            --danger: #ff4757;
+            --bg: #050505;
+            --card-bg: #121214;
+            --glass: rgba(255, 255, 255, 0.03);
+        }
+
+        body { 
+            font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 40px 20px;
+            background: var(--bg); 
+            color: #ffffff; 
+            line-height: 1.6;
+        }
+
+        /* Top Header */
+        header { text-align: center; margin-bottom: 50px; }
+        
+        h1 { 
+            font-size: 3.5rem; 
+            font-weight: 900;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: -2px;
+        }
+
+        .subtitle { color: #888; font-size: 1.1rem; letter-spacing: 1px; }
+
+        /* Modern Upload Card */
+        .upload-card { 
+            border: 1px solid #222; 
+            padding: 60px; 
+            border-radius: 30px; 
+            background: var(--card-bg); 
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+            position: relative;
+            text-align: center;
+            transition: 0.4s;
+        }
+
+        /* 💎 PREMIUM FILE INPUT STYLING 💎 */
+        .file-input-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto 30px;
+        }
+
+        #video_file {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+
+        .custom-file-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 50px 20px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px dashed #333;
+            border-radius: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .custom-file-label:hover {
+            border-color: var(--primary);
+            background: rgba(0, 242, 254, 0.05);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 242, 254, 0.1);
+        }
+
+        .custom-file-label i {
+            font-size: 3.5rem;
+            color: #444;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+
+        .custom-file-label:hover i {
+            color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .file-name-display {
+            font-size: 0.95rem;
+            color: #666;
+            margin-top: 15px;
+            font-weight: 500;
+        }
+
+        .btn-generate { 
+            background: linear-gradient(45deg, var(--secondary), var(--primary)); 
+            color: #000; 
+            border: none; 
+            padding: 20px 60px; 
+            border-radius: 16px; 
+            font-weight: 900; 
+            cursor: pointer; 
+            font-size: 18px; 
+            text-transform: uppercase;
+            transition: 0.3s;
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
+        }
+
+        .btn-generate:hover { 
+            transform: scale(1.05); 
+            filter: brightness(1.2); 
+            box-shadow: 0 15px 30px rgba(79, 172, 254, 0.5);
+        }
+
+        /* Loading Screen */
+        #loading { display: none; margin-top: 30px; }
+        .spinner { 
+            border: 5px solid rgba(255, 255, 255, 0.1); 
+            border-left-color: var(--primary); 
+            border-radius: 50%; width: 60px; height: 60px; 
+            animation: spin 1s linear infinite; 
+            margin: 0 auto 25px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 80px 0 40px;
+            padding: 25px;
+            background: var(--glass);
+            border-radius: 24px;
+            border: 1px solid #222;
+            backdrop-filter: blur(10px);
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        /* Clip Grid */
+        .clip-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
+            gap: 30px; 
+        }
+
+        .clip-item { 
+            background: var(--card-bg); 
+            border: 1px solid #222;
+            border-radius: 28px; 
+            overflow: hidden;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .clip-item:hover { transform: translateY(-12px); border-color: var(--primary); }
+
+        .clip-badge {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.8);
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--primary);
+            backdrop-filter: blur(8px);
+            z-index: 2;
+            border: 1px solid rgba(0, 242, 254, 0.3);
+        }
+
+        video { width: 100%; display: block; aspect-ratio: 9/16; background: #000; }
+
+        .clip-info { padding: 25px; }
+
+        .transcript { 
+            font-size: 0.9em; 
+            color: #ccc; 
+            margin-bottom: 25px;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            height: 70px;
+            overflow: hidden;
+            border-left: 3px solid var(--primary);
+        }
+
+        .btn-download {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            background: #fff;
+            color: #000;
+            text-decoration: none;
+            text-align: center;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 800;
+            transition: 0.3s;
+        }
+
+        .btn-download:hover { background: var(--primary); }
+
+        /* Bulk Buttons */
+        .btn-bulk-download {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 700;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+        }
+
+        .btn-bulk-download:hover { filter: brightness(1.2); transform: scale(1.05); }
+
+        .btn-delete-all {
+            background: rgba(255, 71, 87, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(255, 71, 87, 0.3);
+            padding: 12px 24px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+
+        .btn-delete-all:hover { background: var(--danger); color: white; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>AI CLIPPER PRO</h1>
+        <p class="subtitle">AUTOMATED 9:16 VIRAL SUMMARY ENGINE</p>
+    </header>
+
+    <div class="upload-card">
+        <form id="uploadForm" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="file-input-wrapper">
+                <input type="file" name="video_file" id="video_file" accept="video/*" required>
+                <label for="video_file" class="custom-file-label">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span style="font-weight: 800; font-size: 1.2rem; color: #fff;">Drop Video Here</span>
+                    <span class="file-name-display" id="fileName">Supports MP4, MOV, AVI (40s segments)</span>
+                </label>
+            </div>
+
+            <button type="submit" class="btn-generate" onclick="showLoading()">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Viral Highlights
+            </button>
+        </form>
+
+        <div id="loading">
+            <div class="spinner"></div>
+            <p style="color: var(--primary); font-weight: 900; letter-spacing: 3px; font-size: 1.2rem;">AI IS RENDERING</p>
+            <p style="font-size: 0.9em; color: #555; margin-top: 10px;">Deep-analyzing speech and cropping to 9:16... (~5 mins)</p>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <h2 style="margin: 0; font-size: 1.6rem; font-weight: 800;">🔥 Recent Highlights</h2>
+        <div class="toolbar-actions">
+            {% if clips %}
+                <a href="{% url 'download_zip' %}" class="btn-bulk-download">
+                    <i class="fa-solid fa-file-zipper"></i> Download All (.zip)
+                </a>
+
+                <form method="post" action="{% url 'delete_all' %}" style="margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-delete-all" onclick="return confirm('Clear your workspace?')">
+                        <i class="fa-solid fa-trash-can"></i> Clear All
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="clip-grid">
+        {% for clip in clips %}
+            <div class="clip-item">
+                <div class="clip-badge">40 SEC HIGHLIGHT</div>
+                <video controls src="{{ clip.clip_file.url }}"></video>
+                <div class="clip-info">
+                    <div class="transcript">
+                        <i class="fa-solid fa-quote-left" style="font-size: 0.8em; color: var(--primary); margin-right: 5px;"></i>
+                        {{ clip.transcript }}
+                    </div>
+                    <a href="{{ clip.clip_file.url }}" download class="btn-download">
+                        <i class="fa-solid fa-download"></i> DOWNLOAD MP4
+                    </a>
+                </div>
+            </div>
+        {% empty %}
+            <div style="grid-column: 1/-1; padding: 120px; text-align: center; color: #222; border: 3px dashed #1a1a1c; border-radius: 40px;">
+                <i class="fa-solid fa-clapperboard" style="font-size: 5rem; margin-bottom: 25px; opacity: 0.2;"></i>
+                <p style="font-size: 1.2rem; font-weight: 600;">No highlights generated yet.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <script>
+        // Update filename on UI
+        document.getElementById('video_file').addEventListener('change', function(e) {
+            const fileName = e.target.files[0] ? e.target.files[0].name : "Supports MP4, MOV, AVI";
+            const display = document.getElementById('fileName');
+            display.textContent = "READY: " + fileName;
+            display.style.color = "var(--accent)";
+            document.querySelector('.custom-file-label').style.borderColor = "var(--accent)";
+        });
+
+        function showLoading() {
+            const fileInput = document.getElementById('video_file');
+            if (fileInput.files.length > 0) {
+                document.getElementById('loading').style.display = 'block';
+                document.getElementById('uploadForm').style.display = 'none';
+            }
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,13 @@
+django==6.0
+openai-whisper
+moviepy
+edge-tts
+aiohttp
+python-dotenv
+numpy
+pillow
+requests
+imageio
+imageio-ffmpeg
+networkx
+numba
